@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Análisis de Corbatín (Bow-tie Analysis)</title>
+  <meta name="description"
+    content="Una aplicación educativa e interactiva diseñada para la enseñanza académica y profesional del Análisis de Corbatín (Bow-tie Analysis) en la ingeniería de procesos y gestión de riesgos industriales.">
+
+  <!-- Canvas Confetti CDN for Success Celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- html2canvas CDN for PNG Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       ESTILOS BASE (TEMA LIMPIO, ACADÉMICO Y CORPORATIVO)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f1f5f9;
+      /* Gris Slate claro */
+      color: #1e293b;
+      /* Azul grisáceo muy oscuro */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      background-color: #0f172a;
+      /* Azul marino profundo */
+      color: #ffffff;
+      padding: 1.75rem 2rem;
+      border-bottom: 3px solid #1e3a8a;
+      /* Azul corporativo */
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    main {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1650px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ==========================================================================
+       PANEL SUPERIOR: DESCRIPCIÓN & ALERTAS / VIDEO
+       ========================================================================== */
+    .control-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (min-width: 768px) {
+      .control-panel {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .selector-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .selector-box label {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .custom-select {
+      background-color: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      color: #0f172a;
+      padding: 0.65rem;
+      font-size: 0.92rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .custom-select:focus {
+      outline: none;
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+    }
+
+    .case-description {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 1.25rem;
+      border-left: 4px solid #1e3a8a;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .case-description h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .case-description p {
+      color: #475569;
+      font-size: 0.9rem;
+    }
+
+    /* Contenedores condicionales (Video o Alerta) */
+    .alert-box {
+      background-color: rgba(30, 58, 138, 0.05);
+      border: 1px solid rgba(30, 58, 138, 0.15);
+      color: #1e3a8a;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .video-button-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
+
+    .video-button {
+      background-color: #dc2626;
+      /* Rojo de YouTube */
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);
+    }
+
+    .video-button:hover {
+      background-color: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       BANCO DE OPCIONES
+       ========================================================================== */
+    .bank-section {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .bank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .bank-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bank-tip {
+      font-size: 0.8rem;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+    }
+
+    .option-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      min-height: 80px;
+      align-content: flex-start;
+      padding: 0.5rem;
+      border-radius: 6px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Limitación responsiva del banco de opciones en móvil */
+    @media (max-width: 1023px) {
+      .option-bank {
+        max-height: 180px;
+        overflow-y: auto;
+      }
+    }
+
+    /* ==========================================================================
+       BOTONES DE ACCIÓN
+       ========================================================================== */
+    .action-bar {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(30, 58, 138, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    .btn-download {
+      background-color: #0d9488;
+      /* Teal */
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-download:hover {
+      background-color: #0f766e;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    /* ==========================================================================
+       ÁREA DE CAPTURA DE IMAGEN & CONTENEDOR DE CORBATÍN
+       ========================================================================== */
+    .capture-area-wrapper {
+      width: 100%;
+      background-color: #f1f5f9;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: 0 4px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Cabecera oculta de exportación, visible solo en la captura de imagen */
+    .export-only-header {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 1.25rem;
+      border-radius: 8px;
+      border-bottom: 3px solid #1e3a8a;
+      display: none;
+      /* Oculto en el DOM normal */
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .export-only-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .export-only-header p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .bowtie-scroll-wrapper {
+      width: 100%;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 2rem 1.5rem;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.8rem;
+      margin-top: -1rem;
+      margin-bottom: 0.75rem;
+      display: none;
+    }
+
+    .bowtie-container {
+      display: grid;
+      grid-template-columns: 240px 240px 240px 240px 240px;
+      gap: 1.75rem;
+      width: 1200px;
+      margin: 0 auto;
+      min-height: 520px;
+    }
+
+    /* ==========================================================================
+       DISEÑO DE 5 COLUMNAS ESCRITORIO VS VERTICAL RESPONSIVO EN MÓVIL/TABLET
+       ========================================================================== */
+    @media (min-width: 1024px) {
+      .bowtie-container {
+        width: 100%;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .bowtie-scroll-wrapper {
+        padding: 1.25rem 0.75rem;
+        overflow-x: visible;
+        /* Elimina scroll horizontal en móvil */
+      }
+
+      .bowtie-container {
+        display: flex;
+        flex-direction: column;
+        /* Flujo vertical en móvil */
+        width: 100%;
+        min-height: auto;
+        gap: 1.75rem;
+      }
+    }
+
+    /* Columnas y Dropzones */
+    .bowtie-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Nudo central alineado verticalmente al centro en escritorio */
+    .col-center {
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1023px) {
+      .col-center {
+        gap: 1.25rem;
+      }
+    }
+
+    .zone-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.15rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .zone-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0f172a;
+    }
+
+    /* Pistas Dinámicas */
+    .zone-hint {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .dropzone {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 0.75rem;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    @media (max-width: 1023px) {
+      .dropzone {
+        min-height: 140px;
+        /* Altura táctil generosa para móvil */
+      }
+    }
+
+    .dropzone::before {
+      content: attr(data-placeholder);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-align: center;
+      width: 90%;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .dropzone.has-items::before {
+      opacity: 0;
+    }
+
+    .dropzone.drag-over {
+      border-color: #1e3a8a;
+      background: rgba(30, 58, 138, 0.03);
+    }
+
+    /* Indicación visual para móviles: dropzones activas al seleccionar tarjeta */
+    .dropzone.active-target {
+      border-color: #3b82f6;
+      animation: pulseTarget 1.5s infinite alternate;
+    }
+
+    @keyframes pulseTarget {
+      0% {
+        background-color: rgba(59, 130, 246, 0.01);
+      }
+
+      100% {
+        background-color: rgba(59, 130, 246, 0.04);
+      }
+    }
+
+    /* Central Column Stacked Dropzones */
+    .center-dropzone-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    #zone-danger,
+    #zone-top-event {
+      min-height: 105px;
+      border-radius: 12px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Borde amarillo sutil para Peligro */
+    #zone-danger {
+      border: 2px dashed #d97706;
+      /* Ambar */
+      background: rgba(217, 119, 6, 0.01);
+    }
+
+    #zone-danger.drag-over {
+      border-color: #b45309;
+      background: rgba(217, 119, 6, 0.04);
+    }
+
+    /* Borde rojo sutil para Evento Top */
+    #zone-top-event {
+      border: 2px dashed #dc2626;
+      /* Rojo */
+      background: rgba(220, 38, 38, 0.01);
+    }
+
+    #zone-top-event.drag-over {
+      border-color: #b91c1c;
+      background: rgba(220, 38, 38, 0.04);
+    }
+
+    /* ==========================================================================
+       CARDS (TARJETAS DE OPCIÓN ARRASTRABLES / TÁCTILES)
+       ========================================================================== */
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1e3a8a;
+      /* Identificador Navy */
+      border-radius: 6px;
+      padding: 12px 16px;
+      /* Padding optimizado táctil */
+      font-size: 0.95rem;
+      /* Fuente aumentada para móvil */
+      min-height: 48px;
+      /* Área táctil > 44px garantizada */
+      color: #1e293b;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, opacity 0.3s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+      border-color: #94a3b8;
+    }
+
+    .card:active {
+      cursor: grabbing;
+    }
+
+    .card.dragging {
+      opacity: 0.4;
+      transform: scale(0.97);
+    }
+
+    /* Estado seleccionado táctil */
+    .card.selected-card {
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.25);
+      transform: scale(1.02);
+    }
+
+    /* Respuestas Correctas */
+    .card.card-correct {
+      background-color: #f0fdf4 !important;
+      border: 1px solid #bbf7d0 !important;
+      border-left: 4px solid #16a34a !important;
+      color: #14532d !important;
+      cursor: default;
+      pointer-events: none;
+      /* Bloquear drags */
+      box-shadow: none;
+    }
+
+    /* Respuestas Incorrectas */
+    .card.card-incorrect {
+      background-color: #fef2f2 !important;
+      border: 1px solid #fecaca !important;
+      border-left: 4px solid #dc2626 !important;
+      color: #7f1d1d !important;
+      box-shadow: none;
+      animation: wobble 0.5s ease;
+    }
+
+    .card.fade-out {
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.3s ease;
+    }
+
+    .card.fade-in-bank {
+      opacity: 0;
+      transform: scale(0.9);
+      animation: fadeInBank 0.3s forwards;
+    }
+
+    @keyframes fadeInBank {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Wobble animation for errors */
+    @keyframes wobble {
+      0% {
+        transform: translateX(0);
+      }
+
+      15% {
+        transform: translateX(-6px) rotate(-1deg);
+      }
+
+      30% {
+        transform: translateX(5px) rotate(1deg);
+      }
+
+      45% {
+        transform: translateX(-4px) rotate(-1deg);
+      }
+
+      60% {
+        transform: translateX(3px) rotate(1deg);
+      }
+
+      75% {
+        transform: translateX(-2px) rotate(0deg);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* ==========================================================================
+       PREGUNTA DE DISCUSIÓN
+       ========================================================================== */
+    .discussion-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #16a34a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      display: none;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .discussion-card.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .discussion-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      color: #16a34a;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .discussion-question {
+      font-size: 1rem;
+      color: #1e293b;
+      margin-bottom: 1.25rem;
+      padding-left: 0.75rem;
+      border-left: 3px solid #16a34a;
+      font-weight: 500;
+    }
+
+    .answer-collapse {
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .answer-collapse.expanded {
+      max-height: 350px;
+    }
+
+    .answer-content {
+      padding: 1.25rem;
+      color: #334155;
+      font-size: 0.92rem;
+      border-top: 1px solid #e2e8f0;
+      background-color: rgba(22, 163, 74, 0.02);
+    }
+
+    /* ==========================================================================
+       PIE DE PÁGINA
+       ========================================================================== */
+    footer {
+      background-color: #0f172a;
+      padding: 1.5rem;
+      text-align: center;
+      border-top: 1px solid #1e3a8a;
+      color: #64748b;
+      font-size: 0.85rem;
+      margin-top: auto;
+    }
+
+    footer p {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <h1>Simulador de Análisis de Corbatín (Bow-tie Analysis)</h1>
+    <p>Laboratorio de Operaciones de Transferencia de Fluidos y Calor - Escuela de Ingeniería Química - Universidad de
+      Costa Rica</p>
+  </header>
+
+
+  <main>
+    <!-- PANEL DE CONTROL Y DESCRIPCIÓN -->
+    <div class="control-panel">
+      <div class="selector-box">
+        <label for="case-selector">Selecciona un Caso de Estudio:</label>
+        <select id="case-selector" class="custom-select">
+          <!-- Opciones cargadas dinámicamente -->
+        </select>
+      </div>
+      <div class="case-description">
+        <h3 id="case-title">Cargando caso...</h3>
+        <p id="case-text">Espera un momento mientras se inicializan los datos.</p>
+
+        <!-- Alerta Caso Introductorio -->
+        <div id="intro-alert" class="alert-box" style="display: none;">
+          <span>💡</span>
+          Caso Introductorio: Basta con leer la breve descripción para analizar el banco de opciones y rellenar el
+          diagrama.
+        </div>
+
+        <!-- Botón Video YouTube -->
+        <div id="video-btn-container" class="video-button-container" style="display: none;">
+          <a id="video-btn" href="#" target="_blank" class="video-button">
+            ▶️ Ver video del caso en YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANCO DE OPCIONES -->
+    <div class="bank-section">
+      <div class="bank-header">
+        <span class="bank-title">Banco de Opciones</span>
+        <span class="bank-tip">💡 Tip: Arrastra opciones, o en móviles, toca una tarjeta y luego presiona sobre la zona
+          deseada.</span>
+      </div>
+      <div class="option-bank dropzone" id="option-bank" data-placeholder="Banco de opciones vacío."
+        ondragover="allowDrop(event)" ondrop="handleDrop(event)">
+        <!-- Tarjetas dinámicas -->
+      </div>
+    </div>
+
+    <!-- ACCIONES -->
+    <div class="action-bar">
+      <button class="btn btn-primary" onclick="checkAnswers()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Revisar Respuestas
+      </button>
+      <button class="btn btn-secondary" onclick="resetActiveCase()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+        </svg>
+        Reiniciar
+      </button>
+    </div>
+
+    <!-- AREA DE CAPTURA (Agrupa la cabecera oculta de exportación y el diagrama) -->
+    <div class="capture-area-wrapper" id="capture-area">
+
+      <!-- Cabecera de Exportación: Solo visible en la imagen capturada por html2canvas -->
+      <div class="export-only-header" id="export-header">
+        <h2 id="export-case-title">Análisis de Corbatín</h2>
+        <p id="export-case-desc">Gestión y control de riesgos industriales.</p>
+      </div>
+
+      <!-- DIAGRAMA DE CORBATÍN -->
+      <div class="bowtie-scroll-wrapper">
+        <div class="bowtie-container" id="bowtie-container">
+
+          <!-- COLUMNA 1: AMENAZAS -->
+          <div class="bowtie-column">
+            <div class="zone-header">
+              <div class="zone-title">Amenazas</div>
+              <div class="zone-hint" id="hint-threats">Pista: hay 0 opciones</div>
+            </div>
+            <div class="dropzone" style="flex: 1;" id="zone-threats" data-placeholder="Arrastra las Amenazas aquí"
+              ondragover="allowDrop(event)" ondrop="handleDrop(event)" onclick="handleZoneClick(event)"></div>
+          </div>
+
+          <!-- COLUMNA 2: BARRERAS PREVENTIVAS -->
+          <div class="bowtie-column">
+            <div class="zone-header">
+              <div class="zone-title">Barreras Preventivas</div>
+              <div class="zone-hint" id="hint-preventives">Pista: hay 0 opciones</div>
+            </div>
+            <div class="dropzone" style="flex: 1;" id="zone-preventives"
+              data-placeholder="Arrastra las Barreras Preventivas aquí" ondragover="allowDrop(event)"
+              ondrop="handleDrop(event)" onclick="handleZoneClick(event)"></div>
+          </div>
+
+          <!-- COLUMNA 3: NUDO CENTRAL (PELIGRO Y EVENTO TOP APILADOS) -->
+          <div class="bowtie-column col-center">
+
+            <!-- Peligro -->
+            <div class="center-dropzone-wrapper">
+              <div class="zone-header">
+                <div class="zone-title">Peligro</div>
+              </div>
+              <div class="dropzone" id="zone-danger" data-placeholder="Coloca el Peligro aquí"
+                ondragover="allowDrop(event)" ondrop="handleDrop(event)" onclick="handleZoneClick(event)"></div>
+            </div>
+
+            <!-- Evento Top -->
+            <div class="center-dropzone-wrapper">
+              <div class="zone-header">
+                <div class="zone-title">Evento Top</div>
+              </div>
+              <div class="dropzone" id="zone-top-event" data-placeholder="Coloca el Evento Top aquí"
+                ondragover="allowDrop(event)" ondrop="handleDrop(event)" onclick="handleZoneClick(event)"></div>
+            </div>
+
+          </div>
+
+          <!-- COLUMNA 4: BARRERAS MITIGADORAS -->
+          <div class="bowtie-column">
+            <div class="zone-header">
+              <div class="zone-title">Barreras Mitigadoras</div>
+              <div class="zone-hint" id="hint-mitigatives">Pista: hay 0 opciones</div>
+            </div>
+            <div class="dropzone" style="flex: 1;" id="zone-mitigatives"
+              data-placeholder="Arrastra las Barreras Mitigadoras aquí" ondragover="allowDrop(event)"
+              ondrop="handleDrop(event)" onclick="handleZoneClick(event)"></div>
+          </div>
+
+          <!-- COLUMNA 5: CONSECUENCIAS -->
+          <div class="bowtie-column">
+            <div class="zone-header">
+              <div class="zone-title">Consecuencias</div>
+              <div class="zone-hint" id="hint-consequences">Pista: hay 0 opciones</div>
+            </div>
+            <div class="dropzone" style="flex: 1;" id="zone-consequences"
+              data-placeholder="Arrastra las Consecuencias aquí" ondragover="allowDrop(event)"
+              ondrop="handleDrop(event)" onclick="handleZoneClick(event)"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÓN DE DESCARGA DEBAJO DEL DIAGRAMA -->
+    <div class="download-container"
+      style="display: flex; justify-content: center; margin-top: 1.5rem; margin-bottom: 1rem;">
+      <button class="btn btn-download" onclick="downloadAnalysis()">
+        📥 Descargar mi Análisis (Imagen)
+      </button>
+    </div>
+
+    <!-- CUESTIONARIO DE DISCUSIÓN -->
+    <div class="discussion-card" id="discussion-panel">
+      <div class="discussion-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Pregunta de Discusión en Clase
+      </div>
+      <div class="discussion-question" id="discussion-question-text">
+        Pregunta
+      </div>
+      <button class="btn btn-secondary" onclick="toggleAnswer()" id="toggle-answer-btn">
+        Ver Respuesta Sugerida
+        <svg id="chevron-icon" style="transform: rotate(0deg); transition: transform 0.3s;" width="16" height="16"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="answer-collapse" id="answer-collapse-box">
+        <div class="answer-content" id="discussion-answer-text">
+          Respuesta
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Creado con fines educativos para el curso de Laboratorio de Operaciones de Transferencia de Fluidos y
+      Calor.</p>
+  </footer>
+
+  <!-- SYSTEM DATA & LOGIC (BLINDADO CON DOMCONTENTLOADED) -->
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      // ==========================================================================
+      // BASE DE DATOS JSON (24 CASOS COMPLETOS)
+      // ==========================================================================
+      const casosBowTie = [
+        {
+          id: 1,
+          titulo: "Caso 1: El desbordamiento del tanque de gasolina (Básico)",
+          descripcion: "Una planta tiene un tanque atmosférico para almacenar gasolina. Durante las operaciones de llenado, existe el riesgo de que el tanque se llene en exceso y la gasolina se derrame, provocando peligro de incendio.",
+          videoUrl: "",
+          peligro: "Gasolina almacenada en el tanque",
+          eventoTop: "Desbordamiento del tanque (pérdida de contención)",
+          amenazas: [
+            "El volumen de llenado planificado supera la capacidad del tanque (exceso de flujo)",
+            "El operador no se da cuenta del nivel del tanque"
+          ],
+          barrerasPreventivas: [
+            "Procedimental: Plan de llenado y monitoreo proactivo",
+            "Activo: Alarma de alto nivel que avisa al operador",
+            "Activo: Sistema automático de cierre (Interlock) si el nivel llega al máximo"
+          ],
+          barrerasMitigadoras: [
+            "Pasivo: Dique de contención alrededor del tanque",
+            "Activo: Sistema automático de espuma/rociadores",
+            "Procedimental: Evacuación y respuesta a emergencias"
+          ],
+          consecuencias: [
+            "Múltiples fatalidades por incendio/explosión",
+            "Gran contaminación ambiental"
+          ],
+          preguntaClase: "Si el operador silencia la alarma por costumbre (factor de degradación), ¿qué barrera preventiva nos salva?",
+          respuestaPregunta: "El sistema automático de cierre (Interlock)."
+        },
+        {
+          id: 2,
+          titulo: "Caso 2: El incidente de Praxair con cilindros de propileno (Intermedio)",
+          descripcion: "En junio de 2005, una planta almacenaba cilindros de propileno a la intemperie sobre asfalto negro en un día de verano a 35°C, provocando la apertura de válvulas de alivio defectuosas y explosiones en cadena.",
+          videoUrl: "",
+          peligro: "Gas propileno (inflamable) almacenado a presión",
+          eventoTop: "Venteo incontrolado de gas propileno hacia el patio (pérdida de contención)",
+          amenazas: [
+            "Alta temperatura ambiental exacerbada por el asfalto negro"
+          ],
+          barrerasPreventivas: [
+            "Pasiva: Un techo o área de almacenamiento con sombra (faltaba)",
+            "Activa: Válvulas de alivio de presión correctamente calibradas (estaban defectuosas)"
+          ],
+          barrerasMitigadoras: [
+            "Procedimental: Control de fuentes de ignición estática (falló)",
+            "Procedimental/Activo: Intervención de bomberos y evacuación"
+          ],
+          consecuencias: [
+            "Explosión en cadena de los cilindros, daños a las instalaciones y a la comunidad circundante"
+          ],
+          preguntaClase: "Pensando en ISD (Moderar o Simplificar), ¿cómo hubieran diseñado el almacenamiento de estos cilindros desde el día 1?",
+          respuestaPregunta: "Diseñando un área techada con ventilación pasiva y control térmico natural, eliminando el asfalto absorbente de radiación."
+        },
+        {
+          id: 3,
+          titulo: "Caso 3: Corrosión en oleoducto a presión (Intermedio-Avanzado)",
+          descripcion: "Transporte de hidrocarburos volátiles a través de una tubería a presión, donde un solo peligro central puede verse amenazado por fenómenos físicos y químicos distintos (corrosión vs sobrepresión).",
+          videoUrl: "",
+          peligro: "Hidrocarburos volátiles a presión en la tubería",
+          eventoTop: "Pérdida de contención (fuga o ruptura de la tubería)",
+          amenazas: [
+            "Corrosión externa de la tubería",
+            "Sobrepresión por aumento de temperatura"
+          ],
+          barrerasPreventivas: [
+            "Para la corrosión (Pasiva): Recubrimiento anticorrosivo y envolvente de acero grueso",
+            "Para la sobrepresión (Activa): Válvulas de alivio de presión (PSV)"
+          ],
+          barrerasMitigadoras: [
+            "Activa/Procedimental: Detección de fugas y cierre manual de válvulas de aislamiento",
+            "Activa: Sistema activo de extinción de incendios"
+          ],
+          consecuencias: [
+            "Fuego y explosión térmica",
+            "Contaminación ambiental de ecosistemas locales"
+          ],
+          preguntaClase: "Este escenario demuestra que un mismo peligro tiene amenazas de naturaleza distinta. ¿Por qué es crítico separarlas en el diagrama?",
+          respuestaPregunta: "Porque las barreras preventivas requeridas son completamente diferentes (una es pasiva/química y la otra es activa/mecánica)."
+        },
+        {
+          id: 4,
+          titulo: "Caso 4: La tragedia de Bhopal (Análisis profundo y conexión con ISD)",
+          descripcion: "En 1984, una entrada accidental de agua en un tanque de isocianato de metilo (MIC) líquido generó una reacción exotérmica masiva con los sistemas de seguridad apagados o inoperativos.",
+          videoUrl: "",
+          peligro: "Isocianato de Metilo (altamente tóxico y reactivo) almacenado",
+          eventoTop: "Reacción descontrolada y pérdida de contención de gas MIC",
+          amenazas: [
+            "Contaminación del tanque con agua"
+          ],
+          barrerasPreventivas: [
+            "Activa: Sistema de refrigeración para mantener el tanque frío y detener la reacción (Desactivado)"
+          ],
+          barrerasMitigadoras: [
+            "Activa: Depurador de gases (scrubber) fuera de servicio",
+            "Activa: Torre de antorcha (flare) para quemar el gas liberado (Inoperativa)"
+          ],
+          consecuencias: [
+            "Nube tóxica masiva afectando a la ciudad (múltiples fatalidades)"
+          ],
+          preguntaClase: "Utilizando este escenario de Bhopal, hacer que la mitigación funcionara habría salvado vidas, pero ¿cómo aplicaríamos las 4 reglas del Diseño Inherentemente Seguro (ISD) para no necesitar el corbatín?",
+          respuestaPregunta: "Minimizar (almacenar menos cantidad), Sustituir (fabricar el pesticida por una ruta química sin MIC) o Moderar (consumir el MIC tan pronto como se produce)."
+        },
+        {
+          id: 5,
+          titulo: "Caso 5: Explosión en Didion Milling",
+          descripcion: "Un accidente trágico en una planta de molienda en seco que ilustra cómo la ausencia de barreras permite que un evento iniciador de polvo combustible escale a una catástrofe sistémica.",
+          videoUrl: "https://youtu.be/9h3bar6eIss?si=qFzIinCUcHphGkJ5",
+          peligro: "Productos de maíz finamente molidos y polvo de maíz (polvos combustibles)",
+          eventoTop: "Primera explosión de polvo en el interior del equipo de procesamiento",
+          amenazas: [
+            "Acumulación de polvo formando un 'nido latente' que proporcionó ignición al ser perturbado"
+          ],
+          barrerasPreventivas: [
+            "Falta de Análisis de Peligros de Polvo (DHA)",
+            "Fallo en el reconocimiento de peligros y clasificación de polvos",
+            "Liderazgo de seguridad deficiente al normalizar incendios latentes"
+          ],
+          barrerasMitigadoras: [
+            "Diseño de equipos sin aislamiento mecánico para detener propagación",
+            "Programa ineficaz de limpieza y polvo fugitivo (Housekeeping)",
+            "Fallo en la comunicación de emergencias y evacuación"
+          ],
+          consecuencias: [
+            "Explosiones secundarias masivas a lo largo de la instalación",
+            "Colapso y destrucción de múltiples edificios",
+            "Cinco fatalidades y catorce heridos"
+          ],
+          preguntaClase: "¿Por qué la barrera de 'Limpieza' (Housekeeping) es una medida de mitigación y no solo preventiva en este caso?",
+          respuestaPregunta: "Porque no evita que ocurra una primera explosión dentro de un equipo cerrado, sino que evita que la catástrofe se convierta en una serie de explosiones secundarias en el exterior."
+        },
+        {
+          id: 6,
+          titulo: "Caso 6: Falla procedimental en Torrance (ExxonMobil)",
+          descripcion: "Una refinería dependió de una barrera administrativa muy débil para alterar una barrera activa crítica, llevando al retroceso de hidrocarburos.",
+          videoUrl: "https://youtu.be/JplAKJrgyew?si=7cnCPEIjaKm3k1Rn",
+          peligro: "Hidrocarburos pesados y ligeros altamente inflamables en la unidad FCC",
+          eventoTop: "Flujo en retroceso de hidrocarburos inflamables rompiendo la barrera de separación",
+          amenazas: [
+            "Vibración excesiva forzando el modo 'Safe Park'",
+            "Desgaste y erosión prolongada de una válvula deslizante",
+            "Fuga advertida que aumentó la presión de retroceso",
+            "Acción humana de reducir el flujo de vapor protector"
+          ],
+          barrerasPreventivas: [
+            "Barrera Pasiva / Mecánica: Válvula deslizante erosionada",
+            "Barrera Activa alterada: Reducción intencional de vapor a alta presión",
+            "Barrera Procedimental deficiente: Uso de una 'varianza' sin evaluar riesgos reales"
+          ],
+          barrerasMitigadoras: [
+            "Monitores personales de H2S que alertaron para evacuación temprana",
+            "Intento tardío de incrementar el flujo de vapor (Fallido)"
+          ],
+          consecuencias: [
+            "Los hidrocarburos alcanzaron el precipitador electrostático energizado",
+            "Explosión violenta de la mezcla inflamable"
+          ],
+          preguntaClase: "¿Por qué este caso es un ejemplo de fallas en la Jerarquía de Controles?",
+          respuestaPregunta: "Porque dependieron de una barrera procedimental débil (varianza) para alterar una barrera activa, en lugar de diseños inherentemente más fuertes."
+        },
+        {
+          id: 7,
+          titulo: "Caso 7: Ruptura por sobrepresión en Williams Geismar",
+          descripcion: "Cómo las fallas en controles administrativos terminan anulando los controles físicos, llevando a la ruptura de un rehervidor de reserva.",
+          videoUrl: "https://youtu.be/Z1KaykPaF8M?si=uWtobnADTsdxoSKa",
+          peligro: "Propano líquido inflamable confinado en el rehervidor (potencial de expansión)",
+          eventoTop: "Ruptura violenta (falla por sobrepresión) del rehervidor de reserva",
+          amenazas: [
+            "Acumulación inadvertida de propano en el equipo fuera de servicio",
+            "Error operativo al abrir válvulas de agua caliente",
+            "Calentamiento del propano en espacio cerrado ('Blocked In')"
+          ],
+          barrerasPreventivas: [
+            "Barrera Activa Anulada: Válvulas nuevas aislaron el equipo de su válvula de alivio",
+            "Gestión del Cambio (MOC) realizada tardíamente",
+            "Revisión PSSR incompleta y aprobada sin verificar sistemas de alivio",
+            "Recomendación del PHA (bloquear válvula abierta) nunca implementada"
+          ],
+          barrerasMitigadoras: [
+            "No hubo tiempo para barreras activas debido a la velocidad extrema (3 minutos)",
+            "Solo operó la respuesta de emergencia posterior al evento"
+          ],
+          consecuencias: [
+            "Bola de fuego masiva",
+            "Muerte de dos trabajadores y 167 empleados/contratistas heridos"
+          ],
+          preguntaClase: "Si se hubiera implementado una estrategia Inherente/Pasiva en 2001, ¿qué habría pasado?",
+          respuestaPregunta: "Si el sistema estuviera conectado directo al alivio sin válvulas intermedias, el error del supervisor 12 años después no habría causado la ruptura."
+        },
+        {
+          id: 8,
+          titulo: "Caso 8: Reventón (Blowout) en pozo de gas Pryor Trust",
+          descripcion: "Complacencia, fatiga de alarmas y deficiencias en el diseño del lugar de trabajo que llevaron al fracaso total de controles en un pozo de gas.",
+          videoUrl: "https://youtu.be/1zDcsjHyxr8?si=TpPHJWyC8Yeuoplu",
+          peligro: "Gas natural subterráneo a alta presión en la formación geológica",
+          eventoTop: "Entrada incontrolada de gas al pozo (pérdida de balance hidrostático)",
+          amenazas: [
+            "Entrada de la broca en formación no planificada",
+            "Extracción de tubería sin rellenar suficiente volumen de lodo",
+            "Uso de método no estándar ('calculated fill')"
+          ],
+          barrerasPreventivas: [
+            "Falta de procedimiento escrito (SOP) para el método de extracción",
+            "Perforador sin entrenamiento adecuado en el nuevo software ('trip sheet')",
+            "Chequeos de flujo ignorados rutinariamente (solo 2 de 27 realizados)",
+            "Falta de plan integral de barreras en la planificación"
+          ],
+          barrerasMitigadoras: [
+            "Fallo en detectar y cerrar el preventor de reventones (BOP) a tiempo",
+            "Alarmas de tanques apagadas intencionalmente por 14 horas (fatiga de alarmas)",
+            "Cabina de refugio sin rutas de escape alternativas ni resistencia al fuego"
+          ],
+          consecuencias: [
+            "Violento reventón liberando lodo y gas hacia la superficie",
+            "Incendio masivo al encenderse la mezcla",
+            "Muerte de cinco trabajadores atrapados en la plataforma"
+          ],
+          preguntaClase: "¿Qué sucede cuando un sistema emite demasiadas 'falsas alarmas'?",
+          respuestaPregunta: "Se genera fatiga de alarmas; los operadores las apagan y el sistema activo se degrada a una frágil barrera administrativa, llevando al desastre."
+        },
+        {
+          id: 9,
+          titulo: "Caso 9: Desensamblaje fatal en LyondellBasell",
+          descripcion: "El diseño de un equipo que permite el error humano, combinado con falta de procedimientos, provoca una tragedia química.",
+          videoUrl: "https://youtu.be/hxkRjkuFQBw?si=AxNiOVi-eSED6KJP",
+          peligro: "164,000 libras de mezcla corrosiva de ácido acético caliente",
+          eventoTop: "Ruptura violenta y expulsión del tapón de la válvula (pérdida de contención)",
+          amenazas: [
+            "Retiro inadvertido de tornillos críticos que retenían la presión",
+            "Uso de fuerza mecánica bruta para quitar una pieza atascada"
+          ],
+          barrerasPreventivas: [
+            "Barrera ISD faltante: Diseño permitía retirar piezas presurizadas fácilmente",
+            "Barrera visual: Ausencia de etiquetado o código de colores",
+            "Falta de evaluación de riesgos para vaciar el equipo previo a intervenir",
+            "Ausencia de SOP y entrenamiento específico",
+            "Supervisión ausente durante el trabajo subcontratado"
+          ],
+          barrerasMitigadoras: [
+            "Falta de válvulas de aislamiento remoto para cortar el flujo tras la falla",
+            "Tratamiento médico posterior como única barrera mitigadora"
+          ],
+          consecuencias: [
+            "Vaciado violento de 64,000 libras de ácido acético",
+            "Dos fallecidos por quemaduras/inhalación y 30 personas con heridas o atenciones"
+          ],
+          preguntaClase: "Desde la óptica del ISD, ¿cuál es la mejor solución para este problema?",
+          respuestaPregunta: "Simplificar el diseño de la válvula para que sea físicamente imposible retirar los tornillos presurizados por error."
+        },
+        {
+          id: 10,
+          titulo: "Caso 10: Desbordamiento a ciegas en Caribbean Petroleum",
+          descripcion: "Cómo una barrera pasiva (un dique) se vuelve inútil si una barrera procedimental (dejar válvulas abiertas) falla.",
+          videoUrl: "https://youtu.be/41QMaJqxqIo?si=K1YR8L1lxp9v4-71",
+          peligro: "Gasolina sin plomo altamente inflamable en cantidades masivas",
+          eventoTop: "Desbordamiento incontrolado del tanque 409",
+          amenazas: [
+            "Avería del transmisor electrónico de nivel",
+            "Dependencia de lectura manual y cálculo humano erróneo de tiempos"
+          ],
+          barrerasPreventivas: [
+            "Sistema primario mecánico defectuoso",
+            "Ausencia de alarma independiente de alto nivel",
+            "Falta de sistema automático de prevención de sobrellenado",
+            "Vacío regulatorio que no exigía evaluaciones de riesgo rigurosas"
+          ],
+          barrerasMitigadoras: [
+            "Barrera Pasiva Anulada: Válvulas del dique de contención estaban abiertas",
+            "Control procedimental exitoso: Operadores evacuaron antes de la ignición"
+          ],
+          consecuencias: [
+            "Nube de vapor masiva que cubrió 107 acres",
+            "Explosión equivalente a 2.9 Richter y destrucción de 17 tanques",
+            "Daños estructurales a 300 viviendas y contaminación ambiental"
+          ],
+          preguntaClase: "¿De qué sirve gastar millones construyendo un muro de concreto pasivo?",
+          respuestaPregunta: "De nada, si el procedimiento humano permite que las válvulas de drenaje del muro queden abiertas, alineando las fallas."
+        },
+        {
+          id: 11,
+          titulo: "Caso 11: Reacción por lluvia extrema en Bio-Lab",
+          descripcion: "Peligros reactivos y la importancia crítica de prepararse para eventos climáticos extremos y cortes de energía.",
+          videoUrl: "https://youtu.be/sqqIxWlCfd0?si=uMGWsIpGLoQgwuSP",
+          peligro: "Formulación de TCCA (químico que genera calor y cloro al contacto con agua)",
+          eventoTop: "Contacto del agua de lluvia con el químico y reacción exotérmica",
+          amenazas: [
+            "Impacto directo del huracán Laura (vientos y lluvia)",
+            "Destrucción del techo por vientos extremos"
+          ],
+          barrerasPreventivas: [
+            "Edificios no soportaban códigos actuales contra vientos fuertes",
+            "Recomendación de PHA ignorada desde hace 10 años",
+            "Evacuación logística incompleta (camiones no llegaron)",
+            "Vacío legal: TCCA no regulado por estándares PSM"
+          ],
+          barrerasMitigadoras: [
+            "Ausencia de rociadores automáticos para inundar el químico",
+            "Bombas del sistema contra incendios inoperativas o sin energía",
+            "Falta de manual (SOP) para encender el generador de emergencia"
+          ],
+          consecuencias: [
+            "Incendio masivo destruyendo instalaciones de proceso",
+            "Enorme nube tóxica de gas cloro",
+            "Cierre de autopista y orden de refugio en el lugar para residentes"
+          ],
+          preguntaClase: "Si los equipos activos (bombas, rociadores) fallan cuando no hay energía, ¿cuál es la solución principal?",
+          respuestaPregunta: "El Diseño Inherentemente Seguro, como blindar los edificios o minimizar el almacenamiento, no depender de energía externa en crisis."
+        },
+        {
+          id: 12,
+          titulo: "Caso 12: Integridad ignorada en Loy Lange Box",
+          descripcion: "Normalización del riesgo e ignorancia de advertencias (fugas) que colapsaron la Integridad Mecánica de un equipo a presión.",
+          videoUrl: "https://youtu.be/rGVbGNdx7g0?si=QgJGgqN8GxUu_bUX",
+          peligro: "Agua caliente y vapor a alta presión en el recipiente (SCR)",
+          eventoTop: "Ruptura catastrófica del fondo del recipiente por corrosión",
+          amenazas: [
+            "Adelgazamiento del metal por corrosión a largo plazo",
+            "Introducción rutinaria de agua oxigenada sin desgasificar",
+            "Diseño que atrapaba agua corrosiva en el fondo"
+          ],
+          barrerasPreventivas: [
+            "Falta de químicos (secuestrantes de oxígeno) en el tratamiento de agua",
+            "Reparación deficiente e ilegal que dejó acero corroído en el equipo",
+            "Falta de inspecciones municipales y verificaciones directas",
+            "Ausencia de programa de integridad mecánica y gestión de riesgos",
+            "Operación continuada a pesar de observar una fuga activa evidente"
+          ],
+          barrerasMitigadoras: [
+            "Ausencia total de mitigación. La expansión BLEVE superó inmediatamente cualquier barrera física."
+          ],
+          consecuencias: [
+            "Vaporización BLEVE propulsando el recipiente 520 pies como un misil",
+            "Cuatro fatalidades en un negocio vecino y destrucción de edificios"
+          ],
+          preguntaClase: "¿Qué indica una fuga en un recipiente de alta presión?",
+          respuestaPregunta: "No es una molestia operativa, es una advertencia terminal de que la barrera de contención primaria ya ha fracasado por completo."
+        },
+        {
+          id: 13,
+          titulo: "Caso 13: Incompatibilidad química en AB Specialty Silicones",
+          descripcion: "La falta de simplificación visual facilitó un error humano fatal al mezclar sustancias que generaron hidrógeno explosivo.",
+          videoUrl: "https://youtu.be/8j8EprZP4IE?si=MpsCG_PDoAC9WGb0",
+          peligro: "Polímero y solución de KOH (altamente reactivos al contacto)",
+          eventoTop: "Mezcla accidental en el tanque, generando gas hidrógeno rápidamente",
+          amenazas: [
+            "Identificación errónea de un tambor por parte del operador",
+            "Almacenamiento conjunto de incompatibles en tambores idénticos (azules)"
+          ],
+          barrerasPreventivas: [
+            "Falta de simplificación visual (colores distintos para químicos)",
+            "Ausencia de SOP para separar químicos sobrantes",
+            "Análisis de Peligros inexistente y advertencias de 2014 ignoradas",
+            "Exención de normativas PSM"
+          ],
+          barrerasMitigadoras: [
+            "Tapa de tanque abierta y ventilación general que diseminó el hidrógeno",
+            "Falta de detectores de gases inflamables",
+            "Falta de entrenamiento; operadores ventilaron a mano en lugar de evacuar"
+          ],
+          consecuencias: [
+            "Explosión masiva e incendio",
+            "Destrucción del edificio",
+            "Cuatro trabajadores muertos y uno herido"
+          ],
+          preguntaClase: "¿Qué es más efectivo, un manual de 50 páginas o tambores de colores distintos?",
+          respuestaPregunta: "El Diseño Inherentemente Seguro (Simplificar con colores) imposibilita físicamente el error humano que un manual solo pide evitar."
+        },
+        {
+          id: 14,
+          titulo: "Caso 14: Fallo de Enclavamientos en Yenkin-Majestic",
+          descripcion: "Ausencia de controles de ingeniería (interlocks) que permitió adición de solvente sin agitación, causando pico de presión.",
+          videoUrl: "https://youtu.be/35FkCArjLU0?si=CDDQlyRY0Ro-ac4n",
+          peligro: "Resina caliente y solvente altamente inflamable en el reactor",
+          eventoTop: "Ruptura violenta de la boca de acceso (manway) a solo 9 psig",
+          amenazas: [
+            "Apagado inesperado e inadvertido del agitador",
+            "Adición de solvente que flotó sin mezclarse sobre la resina",
+            "Reencendido del agitador provocando vaporización instantánea"
+          ],
+          barrerasPreventivas: [
+            "Falta de enclavamiento que bloqueara el solvente si el agitador paraba",
+            "Falta de alarmas audibles de fallo de agitación",
+            "Diseño deficiente de la boca de acceso (no soportó la presión)",
+            "Prueba de fugas realizada a presión inútilmente baja (4 psig)",
+            "Exención mal interpretada de códigos de recipientes a presión"
+          ],
+          barrerasMitigadoras: [
+            "Detectores enviaron emails en lugar de alarmas sonoras locales",
+            "Personal no entrenado corrió hacia la nube tóxica confundiendo el gas",
+            "Ropa de operadores (algodón corto) en lugar de ropa ignífuga (FR)"
+          ],
+          consecuencias: [
+            "Explosión y fuego visible a 2 millas",
+            "Un fallecido, 8 heridos graves (quemaduras/amputación) y $90 millones en daños"
+          ],
+          preguntaClase: "¿Por qué es inherently más seguro usar un enclavamiento mecánico?",
+          respuestaPregunta: "Porque impide físicamente la mezcla peligrosa (fault tolerance) sin depender de que un operador no cometa un error al leer una pantalla."
+        },
+        {
+          id: 15,
+          titulo: "Caso 15: Conexión idéntica y tóxica en MGPI",
+          descripcion: "La 'estandarización' de mangueras como un error fatal de diseño que permitió mezclar lejía y ácido, liberando gas cloro.",
+          videoUrl: "https://youtu.be/Tflm9mttAAI?si=5x101E1CBF1Rd8vR",
+          peligro: "Ácido sulfúrico e hipoclorito de sodio (generan cloro al mezclarse)",
+          eventoTop: "Conexión errónea y mezcla inadvertida de los químicos",
+          amenazas: [
+            "Fallo de comunicación entre operario y conductor del camión",
+            "Extrema proximidad (18 pulgadas) de líneas de llenado idénticas"
+          ],
+          barrerasPreventivas: [
+            "Falta de acoplamientos con formas/colores únicos (Diseño Inseguro)",
+            "Línea de descarga desbloqueada e inadvertida",
+            "Solo una línea etiquetada correctamente",
+            "Desviación procedimental al dejar al conductor conectar solo"
+          ],
+          barrerasMitigadoras: [
+            "Falta de enclavamientos activos de aislamiento remoto",
+            "Válvulas manuales quedaron inundadas e inaccesibles en la nube tóxica",
+            "Gas tóxico fue arrastrado al interior de la sala de control por la ventilación",
+            "Respiradores inalcanzables (bajo llave)"
+          ],
+          consecuencias: [
+            "Liberación de densa nube amarilla verdosa de cloro tóxico",
+            "Más de 140 personas heridas y 11,000 evacuados/refugiados"
+          ],
+          preguntaClase: "¿Estandarizar conexiones y mangueras es siempre bueno?",
+          respuestaPregunta: "No. En procesos con químicos incompatibles, estandarizar facilita el error. Simplificar significa imposibilitar la conexión física errónea."
+        },
+        {
+          id: 16,
+          titulo: "Caso 16: Operaciones Simultáneas en Wacker Polysilicon",
+          descripcion: "Riesgos de SimOps, aplicación de torque excesivo en conexiones frágiles y el peligro de depender del 'código de construcción' mínimo.",
+          videoUrl: "https://youtu.be/CcMnf86n8_U?si=xM62za0jbJVPrNCV",
+          peligro: "Gas cloruro de hidrógeno (HCl) presurizado y tóxico",
+          eventoTop: "Ruptura del intercambiador de calor y liberación repentina del gas",
+          amenazas: [
+            "Aplicación de torque excesivo (40 ft-lbs vs 15 ft-lbs)",
+            "Comunicación fallida de instrucciones técnicas (teléfono descompuesto)"
+          ],
+          barrerasPreventivas: [
+            "Falta de procedimientos escritos de mantenimiento",
+            "No se aplicó Control de Energía Peligrosa (LOTO) asumiendo riesgo nulo",
+            "Falta de evaluación SimOps, exponiendo a otro grupo de contratistas"
+          ],
+          barrerasMitigadoras: [
+            "Diseño de escape deficiente (solo una vía de salida cubierta por el gas)",
+            "Gerencia ignoró advertencias del PHA escudándose en 'cumplir el código'",
+            "EPP inadecuado para contratistas o que falló al engancharse en tuberías"
+          ],
+          consecuencias: [
+            "Gas bloqueó la única ruta física de escape en 15 segundos",
+            "Un trabajador fallecido tras caer, dos caídas graves y un quemado severo"
+          ],
+          preguntaClase: "¿Cumplir con el código de construcción de un edificio garantiza seguridad de procesos?",
+          respuestaPregunta: "No, los códigos de construcción establecen mínimos legales para estructuras comunes, no contemplan peligros catastróficos o nubes tóxicas."
+        },
+        {
+          id: 17,
+          titulo: "Caso 17: Reacción autoacelerada subcontratada en Optima Belle",
+          descripcion: "Falla total en la transferencia de conocimiento de peligros termodinámicos al escalar un proceso hacia un equipo nuevo.",
+          videoUrl: "https://youtu.be/_ZkOLxHTo1c?si=_luzBB-02A079d7r",
+          peligro: "Químico reactivo CDB56 (reacción exotérmica de descomposición)",
+          eventoTop: "Reacción descontrolada y explosión violenta del secador rotatorio",
+          amenazas: [
+            "Calentamiento con vapor sin conocer inestabilidad térmica en encierro",
+            "Escalar el experimento directamente a producción sin prueba piloto"
+          ],
+          barrerasPreventivas: [
+            "Clearon no entregó estudios térmicos ocultos de los años 70",
+            "Ninguna empresa usó calorimetría para evaluar peligro reactivo",
+            "Falta de PHA para evaluar el cambio tecnológico del tolling",
+            "Vacío legal: CDB56 no regulado por estándares PSM"
+          ],
+          barrerasMitigadoras: [
+            "Alivio de presión del secador obsoleto para la rápida descomposición",
+            "Incapacidad de enfriamiento de emergencia del equipo",
+            "Operadores cortaron vapor pero ignoraron el peligro latente y no evacuaron"
+          ],
+          consecuencias: [
+            "Metralla voló media milla, rompiendo tuberías y causando incendio",
+            "Liberación tóxica, un fallecido y varios afectados"
+          ],
+          preguntaClase: "Si un subcontratista estalla tu producto químico, ¿de quién es la responsabilidad?",
+          respuestaPregunta: "Es compartida; subcontratar la producción (tolling) no exime de realizar un PHA conjunto ni de revelar la termodinámica del químico."
+        },
+        {
+          id: 18,
+          titulo: "Caso 18: Fugas letales y falta de LOTO en Aghorn",
+          descripcion: "Ausencia crítica de bloqueo de energía (LOTO), fallas en detección y ventilación que cobraron la vida de un operador y su esposa.",
+          videoUrl: "https://youtu.be/jh2HWT8gPeY?si=NkmYhlfPtDfmG4hj",
+          peligro: "Agua de producción con concentraciones letales de gas H2S",
+          eventoTop: "Ruptura del émbolo y fuga de H2S en el interior de la casa de bombas",
+          amenazas: [
+            "Falla mecánica de la bomba",
+            "Arranque automático mientras el operador manipulaba válvulas"
+          ],
+          barrerasPreventivas: [
+            "Ausencia de políticas LOTO para desenergizar antes de intervenir",
+            "Falta de programas de mantenimiento y seguridad PSM formales"
+          ],
+          barrerasMitigadoras: [
+            "Sensores de H2S apagados o en modo prueba, sin alarmas o llamadas",
+            "Operador no portaba su detector personal de gases",
+            "Ventilación del edificio inefectiva para disipar la nube letal",
+            "Portones de acceso sin seguro permitiendo ingreso de civiles al peligro"
+          ],
+          consecuencias: [
+            "Trabajador muerto en el interior",
+            "Su esposa acudió a buscarlo e ingresó a la zona, resultando fatalmente herida"
+          ],
+          preguntaClase: "¿Por qué el ISD recomienda evaluar si un edificio que aloja bombas tóxicas es realmente necesario?",
+          respuestaPregunta: "Porque quitar techo y paredes elimina el espacio confinado, permitiendo que el viento disipe el gas y no dependa de frágiles extractores mecánicos."
+        },
+        {
+          id: 19,
+          titulo: "Caso 19: SimOps y espacios confinados en Evergreen Packaging",
+          descripcion: "Ignición de resina por el mal uso de herramienta eléctrica en equipos interconectados sin coordinación (SimOps).",
+          videoUrl: "https://youtu.be/mF1fHHUcstg?si=2zqSBmMzg6HOGxPX",
+          peligro: "Resina inflamable (éster vinílico) y material combustible del tanque (FRP)",
+          eventoTop: "Caída de pistola de calor en resina e ignición del fuego",
+          amenazas: [
+            "Bajas temperaturas ambientales dificultando curado",
+            "Frustración e improvisación usando equipo eléctrico no aprobado"
+          ],
+          barrerasPreventivas: [
+            "Falta de permiso de trabajo en caliente por no considerar chispas",
+            "Falta de planeación para clima frío (tenían mantas de calor pero no las usaron)",
+            "Se ignoró regla de evacuar al introducir una condición no permitida",
+            "Torres interconectadas tratadas como 'espacios separados' (Fallo SimOps)"
+          ],
+          barrerasMitigadoras: [
+            "Trabajadores no tenían extintores dentro del recipiente confinado",
+            "Paredes del equipo eran combustibles, propagando el fuego",
+            "Falta de comunicación de alerta entre contratistas",
+            "Ausencia de bridas ciegas aislando la conexión entre torres"
+          ],
+          consecuencias: [
+            "El humo y fuego viajaron por el tubo hacia la torre adyacente",
+            "Dos trabajadores del otro contratista asfixiados mortalmente"
+          ],
+          preguntaClase: "¿Por qué es un error fatal tratar dos equipos conectados como espacios separados?",
+          respuestaPregunta: "Porque los gases letales viajan por las conexiones; en SimOps, un peligro de ignición en el equipo A es una sentencia para el equipo B si no hay bloqueo físico."
+        },
+        {
+          id: 20,
+          titulo: "Caso 20: Desastre ambiental sin válvulas remotas en ITC",
+          descripcion: "Cómo cumplir el mínimo legal exime de integridad mecánica y la carencia de válvulas remotas destruye un patio de tanques.",
+          videoUrl: "https://youtu.be/ReYsPKwVy64?si=zmr7lN-8dgamk9qJ",
+          peligro: "Mezcla líquida masiva de nafta enriquecida con butano inflamable",
+          eventoTop: "Fallo mecánico y fuga masiva de la bomba externa",
+          amenazas: [
+            "Fallo de cojinete causando severas vibraciones",
+            "Vibraciones soltaron las tuercas del sello mecánico"
+          ],
+          barrerasPreventivas: [
+            "Bomba excluida del programa de integridad mecánica (sin mantenimiento)",
+            "Exención de PSM y EPA por operar a baja inflamabilidad (NFPA 3)"
+          ],
+          barrerasMitigadoras: [
+            "Falta de monitores de gas o vibración ignorando recomendaciones previas",
+            "Sistema de control no identificó fugas volumétricas masivas",
+            "Ausencia crítica de válvulas de aislamiento de emergencia remotas (ROEV)",
+            "Tanques demasiado juntos (solo cumplían el estándar mínimo NFPA 30)",
+            "Muro de contención secundaria colapsó bajo peso líquido y espuma"
+          ],
+          consecuencias: [
+            "Incendio masivo de 3 días destruyendo 15 tanques",
+            "$150 millones en daños y grave impacto al Canal de Navegación de Houston"
+          ],
+          preguntaClase: "En una fuga masiva seguida de fuego, ¿de qué sirve una válvula manual en el tanque?",
+          respuestaPregunta: "De nada, el fuego impide que humanos se acerquen; es imperativo contar con salvaguardias activas aislables remotamente (ROEV)."
+        },
+        {
+          id: 21,
+          titulo: "Caso 21: Tramos ciegos y polímero popcorn en TPC Group",
+          descripcion: "Ignorar los riesgos de reactividad en tramos sin flujo (dead legs) y la repetición de la falta de ROEVs en emergencias masivas.",
+          videoUrl: "https://youtu.be/6-3BFXpBcjc?si=lkw3OP9cMaDaVstl",
+          peligro: "Butadieno altamente reactivo capaz de generar polímero tipo popcorn",
+          eventoTop: "Crecimiento del polímero reventando la tubería de acero",
+          amenazas: [
+            "Creación de tramo ciego (bomba fuera de servicio por 114 días)",
+            "Pruebas de reducción de inyección de inhibidor químico"
+          ],
+          barrerasPreventivas: [
+            "Falta de identificación formal de peligro de tramos ciegos",
+            "Retraso de mantenimiento prioritario a 'rutina' por producir",
+            "Recomendación del PHA (limpiar mensualmente) aprobada pero ignorada",
+            "Decisión de operar con taponamientos obvios retrasando paros de planta"
+          ],
+          barrerasMitigadoras: [
+            "Ausencia crítica de válvulas de aislamiento remoto (ROEV)",
+            "Imposibilidad humana de acercarse a cerrar válvulas manuales"
+          ],
+          consecuencias: [
+            "Explosiones masivas derribando torres, sentidas a 30 millas",
+            "Incendios alimentados por fugas incesantes durante más de un mes",
+            "Evacuación de residentes (4 millas) y múltiples heridos"
+          ],
+          preguntaClase: "¿Qué tienen en común este caso y el de ITC respecto a mitigación?",
+          respuestaPregunta: "Ambos desastres probaron que las válvulas manuales son inútiles como salvaguardia en eventos catastróficos que impiden el acceso humano."
+        },
+        {
+          id: 22,
+          titulo: "Caso 22: Falla de procedimiento y fractura frágil en Husky",
+          descripcion: "Ignorar la historia, mantener procedimientos suicidas y el impacto de los metales frágiles frente a explosiones.",
+          videoUrl: "https://youtu.be/sFhkzK7jkKg?si=a4WluPmb2465FPPT",
+          peligro: "Aire e hidrocarburos en unidad FCC adyacentes a tanques de asfalto y HF tóxico",
+          eventoTop: "Flujo inverso de aire hacia los hidrocarburos y detonación",
+          amenazas: [
+            "Operación inestable por apagado de mantenimiento",
+            "Erosión de barrera física (válvula deslizante)"
+          ],
+          barrerasPreventivas: [
+            "Procedimiento erróneo obligaba a inyectar aire a mayor presión",
+            "Falta de barrera de vapor activa para detener retroceso",
+            "Falta de purga con gas inerte hacia la antorcha",
+            "Se ignoró la lección del caso Torrance de 3 años atrás"
+          ],
+          barrerasMitigadoras: [
+            "Fractura frágil: acero viejo se despedazó generando metralla",
+            "Tardanza en responder a la fuga masiva de asfalto antes de inflamarse"
+          ],
+          consecuencias: [
+            "Explosión lanzando metralla a cientos de pies",
+            "Derrame e incendio de asfalto caliente con evacuación urbana",
+            "Near-miss crítico: metralla estuvo a punto de romper un tanque de HF tóxico"
+          ],
+          preguntaClase: "Elegir un metal moderno que se rasga en lugar de fracturarse en fragmentos, ¿es prevención o mitigación?",
+          respuestaPregunta: "Es mitigación guiada por ISD (Diseño Inherentemente Seguro) para evitar que la metralla agrave el peligro."
+        },
+        {
+          id: 23,
+          titulo: "Caso 23: Peligro oculto en papelera DeRidder",
+          descripcion: "SimOps fallido sobre un tanque no purgado en una industria no regulada por el rigor de refinerías.",
+          videoUrl: "https://youtu.be/j4iv4HvrfSU?si=_YWwdQYI0rqzk7t9",
+          peligro: "Vapores inflamables y trementina acumulada en capa superior de tanque",
+          eventoTop: "Ignición de la atmósfera explosiva dentro del tanque y estallido",
+          amenazas: [
+            "Válvula cerrada acumuló trementina líquida durante meses",
+            "Enfriamiento del tanque forzó ingreso de aire por válvula de vacío",
+            "Chispas/soldadura de contratistas cayeron desde arriba"
+          ],
+          barrerasPreventivas: [
+            "Ambigüedad gerencial (nadie purgaba la trementina)",
+            "Tanque excluido voluntariamente del sistema de seguridad PSM",
+            "Falta de PHA para prever que el frío absorbería oxígeno",
+            "Tanque no fue vaciado ni lavado en la parada anual",
+            "Permisos de trabajo aprobados con mediciones solo externas",
+            "Tanque no diseñado para vacío, obligando a usar válvulas de aire"
+          ],
+          barrerasMitigadoras: [
+            "Ninguna. Falla catastrófica de acero ineludible."
+          ],
+          consecuencias: [
+            "Tanque disparado por el aire como cohete a más de 100 metros",
+            "Tres contratistas fallecidos y siete heridos"
+          ],
+          preguntaClase: "¿Por qué medir gases en el exterior es inútil en un espacio confinado adyacente?",
+          respuestaPregunta: "Porque no alerta de las atmósferas explosivas generadas por SimOps (soldadura) en contacto con equipos no purgados bajo los pies del operario."
+        },
+        {
+          id: 24,
+          titulo: "Caso 24: Corrosión ignorada y destrucción AF en PES",
+          descripcion: "Falta de actualización metalúrgica, corrosión por décadas y falla total de salvaguardias activas no ignifugadas.",
+          videoUrl: "https://youtu.be/gc8qXTh6tTY?si=mFRq8mf71bishe8S",
+          peligro: "Ácido fluorhídrico (AF) altamente tóxico e hidrocarburos",
+          eventoTop: "Ruptura de codo de tubería corroído",
+          amenazas: [
+            "Tubería de acero con alto níquel y cobre instalada en 1973",
+            "Corrosión excesiva por AF constante sin formación protectora"
+          ],
+          barrerasPreventivas: [
+            "Falta de inspecciones metalúrgicas exhaustivas",
+            "Nunca se reevaluó la aleación vieja tras el cambio de normas en 1995",
+            "ISD (Sustitución): Gerencia no exploró químicos alternativos menos tóxicos"
+          ],
+          barrerasMitigadoras: [
+            "Ausencia crítica de válvulas ROEVs remotas, alimentando fuego 20 minutos",
+            "Cañones mitigadores de agua destruidos por no estar ignifugados",
+            "Único éxito mitigador: operador vació el ácido manualmente a un tambor seguro (RAD) en los primeros 30 segundos"
+          ],
+          consecuencias: [
+            "Tres explosiones, lanzamiento de proyectiles a través del río",
+            "Liberación tóxica y $750 millones en daños"
+          ],
+          preguntaClase: "¿Tiene sentido un costoso sistema activo si se instala cerca del peligro principal?",
+          respuestaPregunta: "No, a menos que esté ignifugado. Una salvaguardia no sirve si el evento que debe mitigar destruye sus cables de energía primero."
+        }
+      ];
+
+      // State Variables
+      let currentCase = null;
+      let selectedCard = null;
+
+      // DOM Elements
+      const selector = document.getElementById('case-selector');
+      const caseTitle = document.getElementById('case-title');
+      const caseText = document.getElementById('case-text');
+      const optionBank = document.getElementById('option-bank');
+
+      // Alertas y Video
+      const introAlert = document.getElementById('intro-alert');
+      const videoBtnContainer = document.getElementById('video-btn-container');
+      const videoBtn = document.getElementById('video-btn');
+
+      // Export Header Elements
+      const exportHeader = document.getElementById('export-header');
+      const exportCaseTitle = document.getElementById('export-case-title');
+      const exportCaseDesc = document.getElementById('export-case-desc');
+
+      // Dropzones Object
+      const dropzones = {
+        danger: document.getElementById('zone-danger'),
+        topEvent: document.getElementById('zone-top-event'),
+        threats: document.getElementById('zone-threats'),
+        preventives: document.getElementById('zone-preventives'),
+        mitigatives: document.getElementById('zone-mitigatives'),
+        consecuencias: document.getElementById('zone-consequences')
+      };
+
+      // Populate Selection Dropdown
+      populateSelector();
+      loadCase(1); // Load case 1 by default
+
+      // Event listener for dropdown change
+      selector.addEventListener('change', (e) => {
+        loadCase(e.target.value);
+      });
+
+      function populateSelector() {
+        selector.innerHTML = casosBowTie.map(c =>
+          `<option value="${c.id}">${c.titulo}</option>`
+        ).join('');
+      }
+
+      // Load active case study
+      function loadCase(id) {
+        currentCase = casosBowTie.find(c => c.id == id);
+        if (!currentCase) return;
+
+        // Update basic fields
+        caseTitle.innerText = currentCase.titulo;
+        caseText.innerText = currentCase.descripcion;
+
+        // Update Export Header text
+        exportCaseTitle.innerText = currentCase.titulo;
+        exportCaseDesc.innerText = currentCase.descripcion;
+
+        // Logic for Video Url vs Case Introductory
+        if (currentCase.videoUrl && currentCase.videoUrl.trim() !== "") {
+          introAlert.style.display = "none";
+          videoBtnContainer.style.display = "flex";
+          videoBtn.href = currentCase.videoUrl;
+        } else {
+          introAlert.style.display = "flex";
+          videoBtnContainer.style.display = "none";
+          videoBtn.href = "#";
+        }
+
+        // Reset selection state
+        if (selectedCard) {
+          selectedCard.classList.remove('selected-card');
+          selectedCard = null;
+        }
+        clearAllActiveTargets();
+
+        // Reset all dropzones
+        Object.values(dropzones).forEach(zone => {
+          zone.innerHTML = '';
+          zone.classList.remove('has-items');
+        });
+
+        // Update Dynamic Hints based on case array lengths
+        document.getElementById('hint-threats').innerText = `Pista: hay ${currentCase.amenazas.length} opciones`;
+        document.getElementById('hint-preventives').innerText = `Pista: hay ${currentCase.barrerasPreventivas.length} opciones`;
+        document.getElementById('hint-mitigatives').innerText = `Pista: hay ${currentCase.barrerasMitigadoras.length} opciones`;
+        document.getElementById('hint-consequences').innerText = `Pista: hay ${currentCase.consecuencias.length} opciones`;
+
+        // Extract cards data
+        const cardsData = [];
+
+        // Danger & Top Event
+        cardsData.push({ text: currentCase.peligro, category: 'danger' });
+        cardsData.push({ text: currentCase.eventoTop, category: 'topEvent' });
+
+        // Threats, Barriers, Consequences
+        currentCase.amenazas.forEach(txt => cardsData.push({ text: txt, category: 'threats' }));
+        currentCase.barrerasPreventivas.forEach(txt => cardsData.push({ text: txt, category: 'preventives' }));
+        currentCase.barrerasMitigadoras.forEach(txt => cardsData.push({ text: txt, category: 'mitigatives' }));
+        currentCase.consecuencias.forEach(txt => cardsData.push({ text: txt, category: 'consecuencias' }));
+
+        // Shuffle options using Fisher-Yates
+        shuffleArray(cardsData);
+
+        // Render Cards in Option Bank
+        optionBank.innerHTML = '';
+        optionBank.classList.add('has-items');
+
+        cardsData.forEach((card, index) => {
+          const cardEl = document.createElement('div');
+          cardEl.className = 'card';
+          cardEl.id = `card-${index}`;
+          cardEl.draggable = true;
+          cardEl.innerText = card.text;
+
+          // Drag events
+          cardEl.addEventListener('dragstart', handleDragStart);
+          cardEl.addEventListener('dragend', handleDragEnd);
+
+          // Tap/click event (dual-input mode)
+          cardEl.addEventListener('click', handleCardClick);
+
+          optionBank.appendChild(cardEl);
+        });
+
+        // Collapse and Hide discussion panel
+        const discussionPanel = document.getElementById('discussion-panel');
+        discussionPanel.classList.remove('visible');
+        document.getElementById('answer-collapse-box').classList.remove('expanded');
+        document.getElementById('toggle-answer-btn').innerHTML = `
+          Ver Respuesta Sugerida
+          <svg id="chevron-icon" style="transform: rotate(0deg); transition: transform 0.3s;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        `;
+      }
+
+      // Reset active case state
+      window.resetActiveCase = function () {
+        if (currentCase) {
+          loadCase(currentCase.id);
+        }
+      };
+
+      // Shuffle Array Helper
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      // ==========================================================================
+      // INTERACTIVIDAD: DRAG & DROP & CLICK-TO-MOVE (TÁCTIL)
+      // ==========================================================================
+
+      function handleDragStart(e) {
+        e.dataTransfer.setData('text/plain', e.target.id);
+        e.target.classList.add('dragging');
+
+        if (selectedCard) {
+          selectedCard.classList.remove('selected-card');
+          selectedCard = null;
+          clearAllActiveTargets();
+        }
+      }
+
+      function handleDragEnd(e) {
+        e.target.classList.remove('dragging');
+        Object.values(dropzones).forEach(z => z.classList.remove('drag-over'));
+        optionBank.classList.remove('drag-over');
+      }
+
+      window.allowDrop = function (e) {
+        e.preventDefault();
+        e.currentTarget.classList.add('drag-over');
+      };
+
+      // Listeners for drag leaves
+      document.querySelectorAll('.dropzone').forEach(zone => {
+        zone.addEventListener('dragleave', (e) => {
+          zone.classList.remove('drag-over');
+        });
+      });
+
+      window.handleDrop = function (e) {
+        e.preventDefault();
+        const zone = e.currentTarget;
+        zone.classList.remove('drag-over');
+
+        const cardId = e.dataTransfer.getData('text/plain');
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        placeCardInZone(card, zone);
+      };
+
+      // Place card and apply constraints
+      function placeCardInZone(card, zone) {
+        // Constraints for Danger and Top Event (max 1 element)
+        if (zone.id === 'zone-danger' || zone.id === 'zone-top-event') {
+          const existingCards = zone.querySelectorAll('.card');
+          if (existingCards.length > 0) {
+            existingCards.forEach(c => {
+              if (c !== card) {
+                optionBank.appendChild(c);
+                c.classList.remove('card-correct', 'card-incorrect');
+              }
+            });
+          }
+        }
+
+        // Append card
+        zone.appendChild(card);
+
+        // Reset validation states on movement
+        card.classList.remove('card-correct', 'card-incorrect');
+
+        // Update dropzone background placeholder status
+        updatePlaceholders();
+      }
+
+      // Manage dropzone placeholder display
+      function updatePlaceholders() {
+        document.querySelectorAll('.dropzone').forEach(z => {
+          if (z.children.length > 0) {
+            z.classList.add('has-items');
+          } else {
+            z.classList.remove('has-items');
+          }
+        });
+      }
+
+      // ==========================================================================
+      // DUAL INPUT MODE (TAP-TO-PLACE OPTIMIZADO PARA MÓVIL)
+      // ==========================================================================
+      function handleCardClick(e) {
+        e.stopPropagation();
+        const card = e.currentTarget;
+
+        // Lock correct cards
+        if (card.classList.contains('card-correct')) return;
+
+        // Click card inside diagram returns it to bank
+        if (card.parentElement.id !== 'option-bank') {
+          optionBank.appendChild(card);
+          card.classList.remove('card-correct', 'card-incorrect');
+          if (selectedCard === card) {
+            card.classList.remove('selected-card');
+            selectedCard = null;
+            clearAllActiveTargets();
+          }
+          updatePlaceholders();
+          return;
+        }
+
+        // Tap-to-select in the options bank
+        if (selectedCard === card) {
+          card.classList.remove('selected-card');
+          selectedCard = null;
+          clearAllActiveTargets();
+        } else {
+          if (selectedCard) {
+            selectedCard.classList.remove('selected-card');
+          }
+          selectedCard = card;
+          card.classList.add('selected-card');
+          highlightActiveTargets();
+        }
+      }
+
+      window.handleZoneClick = function (e) {
+        const zone = e.currentTarget;
+        if (!selectedCard) return;
+
+        placeCardInZone(selectedCard, zone);
+        selectedCard.classList.remove('selected-card');
+        selectedCard = null;
+        clearAllActiveTargets();
+      };
+
+      // Resaltar zonas activas que aceptan tarjetas en móvil
+      function highlightActiveTargets() {
+        Object.values(dropzones).forEach(z => {
+          z.classList.add('active-target');
+        });
+      }
+
+      function clearAllActiveTargets() {
+        Object.values(dropzones).forEach(z => {
+          z.classList.remove('active-target');
+        });
+      }
+
+      // ==========================================================================
+      // RESPUESTAS Y VALIDACIÓN
+      // ==========================================================================
+      window.checkAnswers = function () {
+        if (!currentCase) return;
+
+        let allCorrect = true;
+        let countValidated = 0;
+
+        // Expected cards count
+        const totalExpected = 1 + 1 +
+          currentCase.amenazas.length +
+          currentCase.barrerasPreventivas.length +
+          currentCase.barrerasMitigadoras.length +
+          currentCase.consecuencias.length;
+
+        // Danger Zone
+        const dangerCards = dropzones.danger.querySelectorAll('.card');
+        dangerCards.forEach(card => {
+          countValidated++;
+          if (card.innerText.trim() === currentCase.peligro.trim()) {
+            setCorrect(card);
+          } else {
+            setIncorrect(card);
+            allCorrect = false;
+          }
+        });
+
+        // Top Event Zone
+        const topCards = dropzones.topEvent.querySelectorAll('.card');
+        topCards.forEach(card => {
+          countValidated++;
+          if (card.innerText.trim() === currentCase.eventoTop.trim()) {
+            setCorrect(card);
+          } else {
+            setIncorrect(card);
+            allCorrect = false;
+          }
+        });
+
+        // Threats Zone
+        const threatCards = dropzones.threats.querySelectorAll('.card');
+        threatCards.forEach(card => {
+          countValidated++;
+          if (currentCase.amenazas.some(threat => threat.trim() === card.innerText.trim())) {
+            setCorrect(card);
+          } else {
+            setIncorrect(card);
+            allCorrect = false;
+          }
+        });
+
+        // Preventive Barriers Zone
+        const prevCards = dropzones.preventives.querySelectorAll('.card');
+        prevCards.forEach(card => {
+          countValidated++;
+          if (currentCase.barrerasPreventivas.some(b => b.trim() === card.innerText.trim())) {
+            setCorrect(card);
+          } else {
+            setIncorrect(card);
+            allCorrect = false;
+          }
+        });
+
+        // Mitigating Barriers Zone
+        const mitCards = dropzones.mitigatives.querySelectorAll('.card');
+        mitCards.forEach(card => {
+          countValidated++;
+          if (currentCase.barrerasMitigadoras.some(b => b.trim() === card.innerText.trim())) {
+            setCorrect(card);
+          } else {
+            setIncorrect(card);
+            allCorrect = false;
+          }
+        });
+
+        // Consequences Zone
+        const conseqCards = dropzones.consecuencias.querySelectorAll('.card');
+        conseqCards.forEach(card => {
+          countValidated++;
+          if (currentCase.consecuencias.some(c => c.trim() === card.innerText.trim())) {
+            setCorrect(card);
+          } else {
+            setIncorrect(card);
+            allCorrect = false;
+          }
+        });
+
+        function setCorrect(card) {
+          card.classList.remove('card-incorrect');
+          card.classList.add('card-correct');
+          card.draggable = false;
+        }
+
+        function setIncorrect(card) {
+          card.classList.remove('card-correct');
+          card.classList.add('card-incorrect');
+        }
+
+        // Return animation for incorrect cards
+        const incorrectCards = document.querySelectorAll('.card.card-incorrect');
+        if (incorrectCards.length > 0) {
+          setTimeout(() => {
+            incorrectCards.forEach(card => {
+              card.classList.add('fade-out');
+              setTimeout(() => {
+                card.classList.remove('card-incorrect', 'fade-out');
+                optionBank.appendChild(card);
+                card.classList.add('fade-in-bank');
+                setTimeout(() => {
+                  card.classList.remove('fade-in-bank');
+                }, 300);
+                updatePlaceholders();
+              }, 300);
+            });
+          }, 1200);
+        }
+
+        // Evaluate complete success
+        const totalCorrect = document.querySelectorAll('.card.card-correct').length;
+        if (totalCorrect === totalExpected && allCorrect) {
+          triggerCelebration();
+          revealDiscussionPanel();
+        }
+      };
+
+      // Success Confetti Effect
+      function triggerCelebration() {
+        confetti({
+          particleCount: 60,
+          spread: 60,
+          origin: { x: 0.1, y: 0.85 },
+          colors: ['#1e3a8a', '#16a34a', '#0d9488']
+        });
+        confetti({
+          particleCount: 60,
+          spread: 60,
+          origin: { x: 0.9, y: 0.85 },
+          colors: ['#1e3a8a', '#16a34a', '#0d9488']
+        });
+      }
+
+      // Reveal discussion panel
+      function revealDiscussionPanel() {
+        const discussionPanel = document.getElementById('discussion-panel');
+        const questionText = document.getElementById('discussion-question-text');
+        const answerText = document.getElementById('discussion-answer-text');
+
+        questionText.innerText = currentCase.preguntaClase;
+        answerText.innerText = currentCase.respuestaPregunta;
+
+        discussionPanel.classList.add('visible');
+        setTimeout(() => {
+          discussionPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 350);
+      }
+
+      // Collapse answer panel toggle
+      window.toggleAnswer = function () {
+        const collapseBox = document.getElementById('answer-collapse-box');
+        const btn = document.getElementById('toggle-answer-btn');
+        const chevron = document.getElementById('chevron-icon');
+
+        if (collapseBox.classList.contains('expanded')) {
+          collapseBox.classList.remove('expanded');
+          chevron.style.transform = 'rotate(0deg)';
+          btn.innerHTML = `
+            Ver Respuesta Sugerida
+            <svg id="chevron-icon" style="transform: rotate(0deg); transition: transform 0.3s;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          `;
+        } else {
+          collapseBox.classList.add('expanded');
+          chevron.style.transform = 'rotate(180deg)';
+          btn.innerHTML = `
+            Ocultar Respuesta
+            <svg id="chevron-icon" style="transform: rotate(180deg); transition: transform 0.3s;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          `;
+        }
+      };
+
+      // ==========================================================================
+      // NUEVA FUNCIÓN: EXPORTAR A PNG USANDO HTML2CANVAS
+      // ==========================================================================
+      window.downloadAnalysis = function () {
+        if (!currentCase) return;
+
+        const captureArea = document.getElementById('capture-area');
+
+        // Muestra temporalmente la cabecera de exportación para incluirla en la captura
+        exportHeader.style.display = 'flex';
+
+        // Ancho del scrollbar completo del diagrama
+        const originalWidth = captureArea.scrollWidth;
+
+        html2canvas(captureArea, {
+          backgroundColor: '#f1f5f9', // Fondo de la imagen exportada
+          scale: 2, // Calidad x2
+          useCORS: true,
+          logging: false,
+          width: originalWidth,
+          windowWidth: originalWidth
+        }).then(canvas => {
+          // Oculta de nuevo la cabecera de exportación
+          exportHeader.style.display = 'none';
+
+          // Descarga la imagen
+          const link = document.createElement('a');
+          const cleanTitle = currentCase.titulo.replace(/[^a-zA-Z0-9]/g, '_');
+          link.download = `Analisis_Corbatin_${cleanTitle}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }).catch(err => {
+          exportHeader.style.display = 'none';
+          console.error('Error al exportar imagen:', err);
+          alert('Hubo un error al generar la imagen del análisis.');
+        });
+      };
+    });
+  </script>
+</body>
+
+</html>
